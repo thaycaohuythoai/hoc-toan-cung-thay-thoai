@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>NỘP BÀI KIỂM TRA TOÁN - thầy CAO HUY THOẠI</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #E0F2FE;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" allow="camera; microphone; fullscreen"></iframe>
+  <script>
+    // =========================================================================
+    // THẦY CHỈ CẦN DÁN ĐƯỜNG LINK WEB APP (/exec) VÀO GIỮA HAI DẤU NGOẶC KÉP DƯỚI ĐÂY:
+    // =========================================================================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwbAlYOKPoYdPUP2OeIowXUIlZi5JRsB9zzo77LmqeO-OqRFqi_FAbyd9BmLnq_-_nC/exec";
+
+    // Tự động chuyển tiếp tham số trên link (ví dụ ?gv=1 hoặc ?khoi=...)
+    document.getElementById("appFrame").src = GAS_URL + window.location.search;
+  </script>
+</body>
+</html>
