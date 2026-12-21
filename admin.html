@@ -3,10 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta id="metaColorScheme" name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <meta name="theme-color" content="#0B6EAC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)">
   <title>Quản Trị Hệ Thống - Thầy CAO HUY THOẠI</title>
   <meta name="robots" content="noindex, nofollow">
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    :root {
+      color-scheme: light dark;
+      --bg: #EEF4FA;
+      --bar-bg: rgba(255, 255, 255, 0.90);
+      --bar-border: rgba(15, 23, 42, 0.10);
+      --bar-shadow: 0 -10px 30px rgba(15, 23, 42, 0.10);
+      --btn-from: #059669;
+      --btn-to: #047857;
+      --btn-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090D16;
+        --bar-bg: rgba(17, 24, 39, 0.90);
+        --bar-border: rgba(148, 163, 184, 0.18);
+        --bar-shadow: 0 -12px 32px rgba(0, 0, 0, 0.48);
+        --btn-from: #10B981;
+        --btn-to: #059669;
+        --btn-shadow: 0 8px 24px rgba(16, 185, 129, 0.26);
+        --warn-bg: rgba(180, 83, 9, 0.20);
+        --warn-border: rgba(251, 191, 36, 0.34);
+        --warn-text: #FDE68A;
+      }
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #EEF4FA;
+      --bar-bg: rgba(255, 255, 255, 0.92);
+      --bar-border: rgba(15, 23, 42, 0.10);
+      --bar-shadow: 0 -10px 30px rgba(15, 23, 42, 0.10);
+      --btn-from: #059669;
+      --btn-to: #047857;
+      --btn-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090D16;
+      --bar-bg: rgba(17, 24, 39, 0.92);
+      --bar-border: rgba(148, 163, 184, 0.18);
+      --bar-shadow: 0 -12px 32px rgba(0, 0, 0, 0.48);
+      --btn-from: #10B981;
+      --btn-to: #059669;
+      --btn-shadow: 0 8px 24px rgba(16, 185, 129, 0.26);
+      --warn-bg: rgba(180, 83, 9, 0.20);
+      --warn-border: rgba(251, 191, 36, 0.34);
+      --warn-text: #FDE68A;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -14,7 +75,8 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #0C4A6E;
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
     }
     iframe {
       display: block;
@@ -23,7 +85,7 @@
       border: none;
     }
 
-    /* Ẩn input camera theo chuẩn offscreen (KHÔNG dùng display:none để trình duyệt di động luôn mở thẳng Camera) */
+    /* Offscreen input — KHÔNG dùng display:none để trình duyệt di động ưu tiên mở Camera gốc */
     .p-native-input {
       position: fixed;
       left: -9999px;
@@ -34,7 +96,7 @@
       pointer-events: none;
     }
 
-    /* V9.8 PRO: Thanh chụp Camera gốc ở ngay trang mẹ GitHub Pages (1 chạm, không qua iframe) */
+    /* V9.9 PRO: THANH CHỤP KÍNH MỜ 1 DÒNG GỌN ĐẸP Ở ĐÁY MÀN HÌNH */
     .p-cam-bar {
       display: none;
       position: fixed;
@@ -42,81 +104,118 @@
       right: 0;
       bottom: 0;
       z-index: 99990;
-      padding: 9px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid #CBD5E1;
-      box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--bar-bg);
+      border-top: 1px solid var(--bar-border);
+      box-shadow: var(--bar-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
     }
     .p-cam-bar.show { display: flex; }
-    .p-cam-bar-btn {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #FFFFFF;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.30);
-      text-align: center;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .p-cam-bar-btn:active { transform: scale(0.985); }
+
     .p-webview-note {
       display: none;
       width: 100%;
-      max-width: 520px;
-      font-size: 11px;
-      color: #92400E;
-      background: #FEF3C7;
-      border: 1px solid #FCD34D;
-      border-radius: 8px;
-      padding: 4px 8px;
+      max-width: 480px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 5px 10px;
       text-align: center;
       line-height: 1.35;
     }
     .p-webview-note.show { display: block; }
 
-    /* Màn hình 1 chạm chụp trang tiếp theo / chụp lại (dành cho + Chụp tiếp & Chụp lại) */
+    .p-cam-bar-btn {
+      width: 100%;
+      max-width: 480px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .p-cam-bar-btn:active { transform: scale(0.98); opacity: 0.94; }
+    .p-cam-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.20);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .p-cam-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-cam-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* MÀN HÌNH 1 CHẠM CHO + CHỤP TIẾP / CHỤP LẠI */
     .p-launcher {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: rgba(9, 9, 11, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #FFFFFF;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #F8FAFC;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-      gap: 18px;
+      padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+      gap: 20px;
       text-align: center;
     }
     .p-launcher.open { display: flex; }
     .p-launcher-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: -0.2px;
     }
     .p-launcher-sub {
-      font-size: 13px;
-      color: #CBD5E1;
-      max-width: 300px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      color: #94A3B8;
+      max-width: 290px;
+      line-height: 1.5;
+    }
+    .p-launcher-ring {
+      padding: 8px;
+      border-radius: 50%;
+      border: 2px solid rgba(16, 185, 129, 0.40);
+      background: rgba(16, 185, 129, 0.08);
     }
     .p-launcher-shutter {
       display: flex;
@@ -124,78 +223,97 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      width: 168px;
-      height: 168px;
+      width: 148px;
+      height: 148px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
-      border: 5px solid #FFFFFF;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      border: 4px solid #FFFFFF;
       color: #FFFFFF;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 12px 34px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.40);
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease;
     }
     .p-launcher-shutter:active { transform: scale(0.95); }
     .p-launcher-cancel {
-      border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(255,255,255,0.10);
-      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
       border-radius: 999px;
-      padding: 9px 22px;
+      padding: 10px 24px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Thông báo ngắn khi đang giải mã ảnh gốc độ phân giải cao */
     .p-loading {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 100000;
-      background: rgba(9, 9, 11, 0.72);
-      color: #FFFFFF;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #F8FAFC;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 14.5px;
+      gap: 12px;
+      font-size: 14px;
       font-weight: 700;
       padding: 20px;
       text-align: center;
     }
     .p-loading.open { display: flex; }
+    .p-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #34D399;
+      border-radius: 50%;
+      animation: pspin 0.75s linear infinite;
+    }
+    @keyframes pspin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <iframe id="adminFrame" allow="camera; clipboard-write; fullscreen"></iframe>
 
-  <!-- INPUT CAMERA GỐC TRỰC TIẾP Ở TRANG MẸ (không multiple, không display:none) -->
   <input type="file" id="pNativeCamInput" class="p-native-input" accept="image/*" capture="environment">
 
-  <!-- THANH CHỤP 1 CHẠM Ở ĐÁY MÀN HÌNH -->
   <div id="pNativeCamBar" class="p-cam-bar">
     <div id="pWebviewNote" class="p-webview-note">
-      💡 Đang mở trong Zalo/Messenger: nên bấm <strong>⋮ → Mở bằng Chrome/Safari</strong> để vào thẳng Camera máy.
+      Đang mở trong Zalo/Messenger — nên bấm ⋮ → Mở bằng Chrome hoặc Safari
     </div>
     <label id="pNativeCamBarLabel" class="p-cam-bar-btn" for="pNativeCamInput">
-      📷 Chụp Camera gốc → Crop 3:4
+      <span class="p-cam-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>
+      <span id="pBarBtnText" class="p-cam-txt">Chụp nộp hộ</span>
+      <span id="pBarBtnBadge" class="p-cam-badge">1/12</span>
     </label>
   </div>
 
-  <!-- CỬA SỔ 1 CHẠM CHO + CHỤP TIẾP / CHỤP LẠI -->
   <div id="pNativeLauncher" class="p-launcher">
     <div id="pLauncherTitle" class="p-launcher-title">Chụp ảnh nộp hộ</div>
-    <div class="p-launcher-sub">Chạm nút chụp để vào thẳng Camera gốc (sau đó tự bắt viền xanh &amp; crop 3:4)</div>
-    <label class="p-launcher-shutter" for="pNativeCamInput">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      <span>Chụp ngay</span>
-    </label>
-    <button type="button" class="p-launcher-cancel" onclick="pCloseLauncher()">✕ Đóng</button>
+    <div class="p-launcher-sub">Chạm nút chụp để mở Camera gốc, sau đó tự bắt viền xanh và crop thẳng đứng 3:4.</div>
+    <div class="p-launcher-ring">
+      <label class="p-launcher-shutter" for="pNativeCamInput">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Chụp ngay</span>
+      </label>
+    </div>
+    <button type="button" class="p-launcher-cancel" onclick="pCloseLauncher()">Đóng</button>
   </div>
 
-  <div id="pNativeLoading" class="p-loading">⏳ Đang mở ảnh gốc độ nét cao...</div>
+  <div id="pNativeLoading" class="p-loading">
+    <span class="p-spinner"></span>
+    <span>Đang mở ảnh gốc độ nét cao...</span>
+  </div>
 
   <script>
     // =========================================================================
@@ -208,6 +326,18 @@
 
     let camClientWin = null;
     const isInAppWebview = /Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
+
+    function pApplyTheme(theme) {
+      const root = document.documentElement;
+      const meta = document.getElementById("metaColorScheme");
+      if (theme === "light" || theme === "dark") {
+        root.setAttribute("data-theme", theme);
+        if (meta) meta.setAttribute("content", theme);
+      } else {
+        root.removeAttribute("data-theme");
+        if (meta) meta.setAttribute("content", "light dark");
+      }
+    }
 
     function postToClient(msg) {
       const win = camClientWin || (appFrame && appFrame.contentWindow);
@@ -227,11 +357,32 @@
       document.getElementById("pNativeLauncher").classList.remove("open");
     }
 
-    function pSetBarState(visible, labelText) {
+    function pSetBarState(visible, payload) {
       const bar = document.getElementById("pNativeCamBar");
-      const lbl = document.getElementById("pNativeCamBarLabel");
+      const txtEl = document.getElementById("pBarBtnText");
+      const badgeEl = document.getElementById("pBarBtnBadge");
       const note = document.getElementById("pWebviewNote");
-      if (lbl && labelText) lbl.textContent = labelText;
+
+      if (payload) {
+        if (payload.pageNum && payload.maxPages) {
+          if (txtEl) txtEl.textContent = payload.shortLabel || "Chụp nộp hộ";
+          if (badgeEl) {
+            badgeEl.textContent = payload.pageNum + "/" + payload.maxPages;
+            badgeEl.style.display = "";
+          }
+        } else if (payload.label) {
+          const m = String(payload.label).match(/(\d+\s*\/\s*\d+)/);
+          if (txtEl) txtEl.textContent = "Chụp nộp hộ";
+          if (badgeEl) {
+            if (m) {
+              badgeEl.textContent = m[1].replace(/\s+/g, "");
+              badgeEl.style.display = "";
+            } else {
+              badgeEl.style.display = "none";
+            }
+          }
+        }
+      }
       if (note) note.classList.toggle("show", !!visible && isInAppWebview);
       if (bar) bar.classList.toggle("show", !!visible);
     }
@@ -320,12 +471,14 @@
         postToClient({ type: "PARENT_NATIVE_CAM_READY", inAppWebview: isInAppWebview });
       } else if (d.type === "SET_NATIVE_CAM_BAR") {
         if (ev.source) camClientWin = ev.source;
-        pSetBarState(!!d.visible, d.label || "");
+        pSetBarState(!!d.visible, d);
       } else if (d.type === "OPEN_NATIVE_CAM_LAUNCHER") {
         if (ev.source) camClientWin = ev.source;
         pShowLauncher(d.title || "");
       } else if (d.type === "CLOSE_NATIVE_CAM_LAUNCHER") {
         pCloseLauncher();
+      } else if (d.type === "SET_THEME") {
+        pApplyTheme(d.theme || "auto");
       }
     });
   </script>
