@@ -32,405 +32,179 @@
       border: none;
     }
 
-    /* V9.2 PRO: CAMERA STUDIO 3:4 + TỰ ĐỘNG BẮT VIỀN XANH TRỰC TIẾP TRÊN MÀN HÌNH */
-    .pcam-wrap {
+    /* Ẩn input camera theo chuẩn offscreen (KHÔNG dùng display:none để trình duyệt di động luôn mở thẳng Camera) */
+    .p-native-input {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* V9.8 PRO: Thanh chụp Camera gốc ở ngay trang mẹ GitHub Pages (1 chạm, không qua iframe) */
+    .p-cam-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99990;
+      padding: 9px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #CBD5E1;
+      box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .p-cam-bar.show { display: flex; }
+    .p-cam-bar-btn {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.30);
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .p-cam-bar-btn:active { transform: scale(0.985); }
+    .p-webview-note {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      font-size: 11px;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid #FCD34D;
+      border-radius: 8px;
+      padding: 4px 8px;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .p-webview-note.show { display: block; }
+
+    /* Màn hình 1 chạm chụp trang tiếp theo / chụp lại (dành cho + Chụp tiếp & Chụp lại) */
+    .p-launcher {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: #000000;
-      color: #FFFFFF;
-      flex-direction: column;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .pcam-wrap.open { display: flex; }
-
-    .pcam-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 100%);
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .pcam-icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.10);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .pcam-icon-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.22); }
-    .pcam-icon-btn.active {
-      background: rgba(34, 197, 94, 0.22);
-      border-color: #22C55E;
-      color: #4ADE80;
-    }
-    .pcam-icon-btn.torch-on {
-      background: rgba(250, 204, 21, 0.22);
-      border-color: #FACC15;
-      color: #FACC15;
-    }
-    .pcam-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.10);
-      border: 1px solid rgba(255,255,255,0.16);
-      font-size: 12px;
-      font-weight: 700;
-      color: #F8FAFC;
-      white-space: nowrap;
-    }
-    .pcam-pill .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #38BDF8;
-      box-shadow: 0 0 8px #38BDF8;
-    }
-    .pcam-top-group { display: flex; align-items: center; gap: 7px; }
-
-    .pcam-stage {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 8px;
-      background: #000000;
-      overflow: hidden;
-    }
-    .pcam-frame-34 {
-      position: relative;
-      width: min(100%, 72vh);
-      max-height: 100%;
-      max-width: 100%;
-      aspect-ratio: 3 / 4;
-      background: #09090B;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255,255,255,0.24);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.75);
-      cursor: crosshair;
-      flex-shrink: 0;
-    }
-    .pcam-err-box {
-      display: none;
-      position: absolute;
-      inset: 0;
-      z-index: 12;
-      background: rgba(9, 9, 11, 0.94);
-      padding: 22px 18px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 12px;
-    }
-    .pcam-err-box.show { display: flex; }
-    .pcam-err-msg {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #E2E8F0;
-      max-width: 280px;
-    }
-    .pcam-err-btn {
-      width: 100%;
-      max-width: 240px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: none;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .pcam-err-btn.primary { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #FFFFFF; }
-    .pcam-err-btn.ghost { background: rgba(255,255,255,0.12); color: #F8FAFC; border: 1px solid rgba(255,255,255,0.2); }
-    .pcam-webview-tip {
-      display: none;
-      background: rgba(234, 179, 8, 0.16);
-      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
-      color: #FEF08A;
-      font-size: 11.5px;
-      padding: 6px 12px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .pcam-webview-tip.show { display: block; }
-    .pcam-frame-34 video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .pcam-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .pcam-grid {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px);
-      background-size: 33.333% 33.333%;
-      transition: opacity 0.2s ease;
-      z-index: 2;
-    }
-    .pcam-grid.grid-off { opacity: 0; }
-    .pcam-corner {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: rgba(255,255,255,0.75);
-      border-style: solid;
-      pointer-events: none;
-      z-index: 4;
-    }
-    .pcam-corner.tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
-    .pcam-corner.tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
-    .pcam-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
-    .pcam-corner.br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
-
-    .pcam-detect-badge {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: rgba(0, 0, 0, 0.62);
-      color: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 9, 11, 0.92);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      pointer-events: none;
-      white-space: nowrap;
-      z-index: 5;
-      transition: all 0.2s ease;
-    }
-    .pcam-detect-badge.locked {
-      background: rgba(21, 128, 61, 0.88);
       color: #FFFFFF;
-      border-color: #4ADE80;
-      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.45);
-    }
-
-    .pcam-focus {
-      position: absolute;
-      width: 58px;
-      height: 58px;
-      border: 2px solid #FACC15;
-      border-radius: 12px;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(1.3);
-      transition: opacity 0.2s ease, transform 0.22s ease;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
-      z-index: 6;
-    }
-    .pcam-focus.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    .pcam-flash {
-      position: absolute;
-      inset: 0;
-      background: #FFFFFF;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-      z-index: 7;
-    }
-    .pcam-flash.bang { opacity: 0.78; transition: none; }
-
-    .pcam-deck {
-      flex-shrink: 0;
-      background: linear-gradient(0deg, #000000 68%, rgba(0,0,0,0.84) 100%);
-      padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px));
-      display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
-    }
-    .pcam-sharp-bar {
-      display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 5px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 999px;
-      padding: 3px 6px 3px 10px;
-      max-width: 100%;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      gap: 18px;
+      text-align: center;
     }
-    .pcam-sharp-lbl {
-      font-size: 11px;
-      font-weight: 700;
+    .p-launcher.open { display: flex; }
+    .p-launcher-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .p-launcher-sub {
+      font-size: 13px;
       color: #CBD5E1;
-      margin-right: 2px;
-      white-space: nowrap;
+      max-width: 300px;
+      line-height: 1.45;
     }
-    .pcam-sharp-btn {
-      border: none;
-      background: transparent;
-      color: #E2E8F0;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.14s ease, color 0.14s ease;
-    }
-    .pcam-sharp-btn.active {
-      background: #0EA5E9;
-      color: #FFFFFF;
-      box-shadow: 0 0 10px rgba(14,165,233,0.45);
-    }
-    .pcam-row {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .pcam-deck-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.10);
-      color: #FFFFFF;
+    .p-launcher-shutter {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      font-size: 10px;
-      font-weight: 700;
-      gap: 2px;
-    }
-    .pcam-deck-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.22); }
-    .pcam-shutter {
-      width: 72px;
-      height: 72px;
+      gap: 8px;
+      width: 168px;
+      height: 168px;
       border-radius: 50%;
-      border: 4px solid #FFFFFF;
-      background: transparent;
-      padding: 4px;
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      border: 5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
-      display: flex;
+      box-shadow: 0 12px 34px rgba(16, 185, 129, 0.45);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .p-launcher-shutter:active { transform: scale(0.95); }
+    .p-launcher-cancel {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.10);
+      color: #F8FAFC;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Thông báo ngắn khi đang giải mã ảnh gốc độ phân giải cao */
+    .p-loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: rgba(9, 9, 11, 0.72);
+      color: #FFFFFF;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s ease, border-color 0.2s ease;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 20px;
+      text-align: center;
     }
-    .pcam-shutter.locked { border-color: #4ADE80; }
-    .pcam-shutter::after {
-      content: "";
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #FFFFFF;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    .pcam-shutter.locked::after { background: #DCFCE7; }
-    .pcam-shutter:active { transform: scale(0.95); }
-    .pcam-shutter:active::after { transform: scale(0.88); background: #E2E8F0; }
+    .p-loading.open { display: flex; }
   </style>
 </head>
 <body>
   <iframe id="appFrame" allow="camera; microphone; fullscreen"></iframe>
 
-  <!-- CAMERA STUDIO 3:4 + BẮT VIỀN XANH TRỰC TIẾP (TRANG MẸ GITHUB PAGES) -->
-  <div id="parentCamModal" class="pcam-wrap">
-    <div class="pcam-top">
-      <button type="button" class="pcam-icon-btn" onclick="pHideKeepStream()" title="Đóng">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <div class="pcam-pill">
-        <span class="dot"></span>
-        <span id="pcamTitle">3:4 • Trang 1</span>
-      </div>
-      <div class="pcam-top-group">
-        <button type="button" id="pcamAutoBtn" class="pcam-icon-btn active" onclick="pCamToggleAutoEdge()" title="Bật/tắt tự động bắt khung trang tập">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-        </button>
-        <button type="button" id="pcamGridBtn" class="pcam-icon-btn active" onclick="pCamToggleGrid()" title="Bật/tắt lưới căn thẳng">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-        </button>
-        <button type="button" id="pcamTorchBtn" class="pcam-icon-btn" onclick="pCamToggleTorch()" title="Đèn flash" style="display:none;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </button>
-      </div>
-    </div>
+  <!-- INPUT CAMERA GỐC TRỰC TIẾP Ở TRANG MẸ (không multiple, không display:none) -->
+  <input type="file" id="pNativeCamInput" class="p-native-input" accept="image/*" capture="environment">
 
-    <div id="pcamWebviewTip" class="pcam-webview-tip">
-      💡 Đang mở trong Zalo/Messenger: nên bấm <strong>⋮ → Mở bằng Chrome/Safari</strong> để nhớ quyền camera vĩnh viễn.
+  <!-- THANH CHỤP 1 CHẠM Ở ĐÁY MÀN HÌNH -->
+  <div id="pNativeCamBar" class="p-cam-bar">
+    <div id="pWebviewNote" class="p-webview-note">
+      💡 Đang mở trong Zalo/Messenger: nên bấm <strong>⋮ → Mở bằng Chrome/Safari</strong> để vào thẳng Camera máy.
     </div>
-    <div id="pcamStage" class="pcam-stage">
-      <div id="pcamFrame34" class="pcam-frame-34" onclick="pCamFocusFx(event, this)">
-        <video id="pcamVideo" autoplay playsinline muted></video>
-        <div id="pcamGrid" class="pcam-grid"></div>
-        <canvas id="pcamOverlay" class="pcam-overlay"></canvas>
-        <div class="pcam-corner tl"></div>
-        <div class="pcam-corner tr"></div>
-        <div class="pcam-corner bl"></div>
-        <div class="pcam-corner br"></div>
-        <div id="pcamDetectBadge" class="pcam-detect-badge">Đưa trang tập vào khung 3:4</div>
-        <div id="pcamFocus" class="pcam-focus"></div>
-        <div id="pcamFlash" class="pcam-flash"></div>
-        <div id="pcamErrBox" class="pcam-err-box" onclick="event.stopPropagation()">
-          <div style="font-size:32px;">📷</div>
-          <div id="pcamErrMsg" class="pcam-err-msg">Chưa mở được camera trực tiếp 3:4. Vui lòng bấm Đồng ý khi trình duyệt hỏi quyền Máy ảnh.</div>
-          <button type="button" class="pcam-err-btn primary" onclick="pRetryOpenCam()">🔄 Thử mở lại Camera 3:4</button>
-          <button type="button" class="pcam-err-btn ghost" onclick="pCamFallback()">📷 Dùng Camera máy</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="pcam-deck">
-      <div class="pcam-sharp-bar" role="group" aria-label="Tùy chọn độ nét khi chụp">
-        <span class="pcam-sharp-lbl">🔍 Độ nét:</span>
-        <button type="button" class="pcam-sharp-btn" data-sharp="0" onclick="pCamSetSharp(0)">Tắt</button>
-        <button type="button" class="pcam-sharp-btn" data-sharp="35" onclick="pCamSetSharp(35)">Vừa</button>
-        <button type="button" class="pcam-sharp-btn active" data-sharp="60" onclick="pCamSetSharp(60)">Nét</button>
-        <button type="button" class="pcam-sharp-btn" data-sharp="90" onclick="pCamSetSharp(90)">Rất nét</button>
-      </div>
-      <div class="pcam-row">
-        <button type="button" class="pcam-deck-btn" onclick="pCamFallback()" title="Mở camera gốc điện thoại (nét nhất)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>Gốc</span>
-        </button>
-        <button type="button" id="pcamShutterBtn" class="pcam-shutter" onclick="pCamCapture34()" title="Chụp ảnh tỷ lệ 3:4"></button>
-        <button type="button" class="pcam-deck-btn" onclick="pCamSwitchFacing()" title="Đổi camera trước/sau">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
-          <span>Đổi</span>
-        </button>
-      </div>
-    </div>
+    <label id="pNativeCamBarLabel" class="p-cam-bar-btn" for="pNativeCamInput">
+      📷 Chụp Camera gốc → Crop 3:4
+    </label>
   </div>
+
+  <!-- CỬA SỔ 1 CHẠM CHO + CHỤP TIẾP / CHỤP LẠI -->
+  <div id="pNativeLauncher" class="p-launcher">
+    <div id="pLauncherTitle" class="p-launcher-title">Chụp bài làm</div>
+    <div class="p-launcher-sub">Chạm nút chụp để vào thẳng Camera gốc (sau đó tự bắt viền xanh &amp; crop 3:4)</div>
+    <label class="p-launcher-shutter" for="pNativeCamInput">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>Chụp ngay</span>
+    </label>
+    <button type="button" class="p-launcher-cancel" onclick="pCloseLauncher()">✕ Đóng</button>
+  </div>
+
+  <div id="pNativeLoading" class="p-loading">⏳ Đang mở ảnh gốc độ nét cao...</div>
 
   <script>
     // =========================================================================
@@ -442,976 +216,127 @@
     appFrame.src = GAS_URL + window.location.search;
 
     let camClientWin = null;
-    let pStream = null;
-    let pFacing = "environment";
-    let pTorch = false;
-    let pAutoEdgeOn = true;
-    let pCapturing = false;
-    let pSharpLevel = 60;
-    try {
-      const savedSharp = parseInt(localStorage.getItem("PCAM_SHARP_LEVEL"), 10);
-      if (!isNaN(savedSharp) && savedSharp >= 0 && savedSharp <= 100) pSharpLevel = savedSharp;
-    } catch (e) {}
-
-    function pCamSyncSharpUI() {
-      const btns = document.querySelectorAll(".pcam-sharp-btn");
-      btns.forEach(function(b) {
-        b.classList.toggle("active", parseInt(b.getAttribute("data-sharp"), 10) === pSharpLevel);
-      });
-    }
-    function pCamSetSharp(val) {
-      pSharpLevel = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
-      try { localStorage.setItem("PCAM_SHARP_LEVEL", String(pSharpLevel)); } catch (e) {}
-      pCamSyncSharpUI();
-    }
-    pCamSyncSharpUI();
-    let pDetectTimer = null;
-    let pSmoothQuad = null;
-    let pMissCount = 0;
-    let pStableCount = 0;
-    const pWorkCanvas = document.createElement("canvas");
-    pWorkCanvas.width = 144;
-    pWorkCanvas.height = 192;
-    const pWorkCtx = pWorkCanvas.getContext("2d", { willReadFrequently: true });
-
-
-    function detectDocQuadProFromCanvas_(srcCanvas, maxDim) {
-      try {
-        const sw = srcCanvas.width, sh = srcCanvas.height;
-        if (!sw || !sh) return null;
-        const limit = maxDim || 180;
-        const scale = Math.min(limit / sw, limit / sh, 1);
-        const w = Math.max(48, Math.round(sw * scale));
-        const h = Math.max(48, Math.round(sh * scale));
-
-        const tmp = document.createElement('canvas');
-        tmp.width = w;
-        tmp.height = h;
-        const tCtx = tmp.getContext('2d', { willReadFrequently: true });
-        tCtx.drawImage(srcCanvas, 0, 0, w, h);
-        const raw = tCtx.getImageData(0, 0, w, h).data;
-        const N = w * h;
-
-        // 1. Tách kênh R, G, B, L và làm mượt 3x3 (khử nét chữ & dòng kẻ ô ly, giữ nguyên mép trang tập)
-        const r0 = new Float32Array(N), g0 = new Float32Array(N), b0 = new Float32Array(N), l0 = new Float32Array(N);
-        const paperScore = new Float32Array(N);
-        for (let i = 0, p = 0; i < N; i++, p += 4) {
-          const r = raw[p], g = raw[p + 1], b = raw[p + 2];
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
-          r0[i] = r; g0[i] = g; b0[i] = b; l0[i] = lum;
-          paperScore[i] = Math.max(0, Math.min(255, lum - (maxC - minC) * 0.36));
-        }
-
-        function blur3x3(src) {
-          const tmpB = new Float32Array(N);
-          const out = new Float32Array(N);
-          for (let y = 0; y < h; y++) {
-            const row = y * w;
-            tmpB[row] = src[row];
-            tmpB[row + w - 1] = src[row + w - 1];
-            for (let x = 1; x < w - 1; x++) {
-              tmpB[row + x] = (src[row + x - 1] + src[row + x] * 2 + src[row + x + 1]) * 0.25;
-            }
-          }
-          for (let x = 0; x < w; x++) {
-            out[x] = tmpB[x];
-            out[(h - 1) * w + x] = tmpB[(h - 1) * w + x];
-          }
-          for (let y = 1; y < h - 1; y++) {
-            const row = y * w;
-            for (let x = 0; x < w; x++) {
-              out[row + x] = (tmpB[row - w + x] + tmpB[row + x] * 2 + tmpB[row + w + x]) * 0.25;
-            }
-          }
-          return out;
-        }
-
-        const rB = blur3x3(r0), gB = blur3x3(g0), bB = blur3x3(b0), lB = blur3x3(l0);
-
-        // 2. Sobel đa kênh (độ sáng + màu sắc -> bắt được cả giấy sáng trên bàn sáng/gỗ nhạt)
-        const gxArr = new Float32Array(N);
-        const gyArr = new Float32Array(N);
-        const gMag = new Float32Array(N);
-        let magSum = 0;
-
-        for (let y = 1; y < h - 1; y++) {
-          const row = y * w;
-          for (let x = 1; x < w - 1; x++) {
-            const i = row + x;
-            const dxl = -lB[i - w - 1] + lB[i - w + 1] - 2 * lB[i - 1] + 2 * lB[i + 1] - lB[i + w - 1] + lB[i + w + 1];
-            const dyl = -lB[i - w - 1] - 2 * lB[i - w] - lB[i - w + 1] + lB[i + w - 1] + 2 * lB[i + w] + lB[i + w + 1];
-
-            const dxr = -rB[i - w - 1] + rB[i - w + 1] - 2 * rB[i - 1] + 2 * rB[i + 1] - rB[i + w - 1] + rB[i + w + 1];
-            const dyr = -rB[i - w - 1] - 2 * rB[i - w] - rB[i - w + 1] + rB[i + w - 1] + 2 * rB[i + w] + rB[i + w + 1];
-
-            const dxg = -gB[i - w - 1] + gB[i - w + 1] - 2 * gB[i - 1] + 2 * gB[i + 1] - gB[i + w - 1] + gB[i + w + 1];
-            const dyg = -gB[i - w - 1] - 2 * gB[i - w] - gB[i - w + 1] + gB[i + w - 1] + 2 * gB[i + w] + gB[i + w + 1];
-
-            const dxb = -bB[i - w - 1] + bB[i - w + 1] - 2 * bB[i - 1] + 2 * bB[i + 1] - bB[i + w - 1] + bB[i + w + 1];
-            const dyb = -bB[i - w - 1] - 2 * bB[i - w] - bB[i - w + 1] + bB[i + w - 1] + 2 * bB[i + w] + bB[i + w + 1];
-
-            const ax = Math.max(Math.abs(dxl) * 1.15, Math.abs(dxr), Math.abs(dxg), Math.abs(dxb));
-            const ay = Math.max(Math.abs(dyl) * 1.15, Math.abs(dyr), Math.abs(dyg), Math.abs(dyb));
-            gxArr[i] = dxl >= 0 ? ax : -ax;
-            gyArr[i] = dyl >= 0 ? ay : -ay;
-            const m = Math.hypot(ax, ay);
-            gMag[i] = m;
-            magSum += m;
-          }
-        }
-        const meanMag = magSum / N;
-        const edgeFloor = Math.max(26, meanMag * 1.35);
-
-        function fitLineRansac(pts, isHoriz) {
-          if (!pts || pts.length < 5) return null;
-          const n = pts.length;
-          const tol = Math.max(2.2, (isHoriz ? h : w) * 0.018);
-          let bestScore = -1;
-          let bestLine = null;
-
-          const step = Math.max(1, Math.floor(n / 12));
-          for (let i = 0; i < n; i += step) {
-            for (let j = i + Math.max(2, step); j < n; j += step) {
-              const p1 = pts[i], p2 = pts[j];
-              const du = isHoriz ? (p2.x - p1.x) : (p2.y - p1.y);
-              if (Math.abs(du) < (isHoriz ? w * 0.14 : h * 0.14)) continue;
-              const dv = isHoriz ? (p2.y - p1.y) : (p2.x - p1.x);
-              const slope = dv / du;
-              if (Math.abs(slope) > 0.48) continue;
-              const intercept = isHoriz ? (p1.y - slope * p1.x) : (p1.x - slope * p1.y);
-
-              let sc = 0;
-              let inCnt = 0;
-              for (let k = 0; k < n; k++) {
-                const pk = pts[k];
-                const pred = isHoriz ? (slope * pk.x + intercept) : (slope * pk.y + intercept);
-                const err = Math.abs((isHoriz ? pk.y : pk.x) - pred);
-                if (err <= tol) {
-                  sc += pk.w * (1 - err / (tol * 1.3));
-                  inCnt++;
-                }
-              }
-              if (inCnt >= 4 && sc > bestScore) {
-                bestScore = sc;
-                bestLine = { m: slope, c: intercept, score: sc, inliers: inCnt };
-              }
-            }
-          }
-          if (!bestLine) return null;
-
-          let swSum = 0, su = 0, sv = 0, suu = 0, suv = 0;
-          for (let k = 0; k < n; k++) {
-            const pk = pts[k];
-            const u = isHoriz ? pk.x : pk.y;
-            const v = isHoriz ? pk.y : pk.x;
-            const err = Math.abs(v - (bestLine.m * u + bestLine.c));
-            if (err <= tol * 1.15) {
-              const wt = pk.w;
-              swSum += wt;
-              su += wt * u;
-              sv += wt * v;
-              suu += wt * u * u;
-              suv += wt * u * v;
-            }
-          }
-          const denom = swSum * suu - su * su;
-          if (Math.abs(denom) > 1e-6) {
-            const mRef = (swSum * suv - su * sv) / denom;
-            const cRef = (sv - mRef * su) / swSum;
-            if (Math.abs(mRef) <= 0.5) {
-              bestLine.m = mRef;
-              bestLine.c = cRef;
-            }
-          }
-          return bestLine;
-        }
-
-        function intersectHV(hLine, vLine) {
-          const den = 1 - vLine.m * hLine.m;
-          if (Math.abs(den) < 1e-5) return null;
-          const x = (vLine.m * hLine.c + vLine.c) / den;
-          const y = hLine.m * x + hLine.c;
-          return { x: x, y: y };
-        }
-
-        function validateAndScoreQuad(quad) {
-          if (!quad || quad.length !== 4) return null;
-          const padX = w * 0.04, padY = h * 0.04;
-          for (let i = 0; i < 4; i++) {
-            if (quad[i].x < -padX || quad[i].x > w + padX || quad[i].y < -padY || quad[i].y > h + padY) return null;
-          }
-          const pts = quad.map(p => ({
-            x: Math.max(0, Math.min(w - 1, p.x)),
-            y: Math.max(0, Math.min(h - 1, p.y))
-          }));
-
-          let sign = 0;
-          for (let i = 0; i < 4; i++) {
-            const a = pts[i], b = pts[(i + 1) % 4], c = pts[(i + 2) % 4];
-            const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-            if (Math.abs(cross) < 1e-3) return null;
-            const s = cross > 0 ? 1 : -1;
-            if (sign === 0) sign = s;
-            else if (sign !== s) return null;
-          }
-
-          const sTop = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          const sRight = Math.hypot(pts[2].x - pts[1].x, pts[2].y - pts[1].y);
-          const sBot = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
-          const sLeft = Math.hypot(pts[3].x - pts[0].x, pts[3].y - pts[0].y);
-
-          if (Math.min(sTop, sBot) < w * 0.34 || Math.min(sLeft, sRight) < h * 0.34) return null;
-          if (Math.max(sTop, sBot) / Math.min(sTop, sBot) > 1.65) return null;
-          if (Math.max(sLeft, sRight) / Math.min(sLeft, sRight) > 1.65) return null;
-
-          for (let i = 0; i < 4; i++) {
-            const prev = pts[(i + 3) % 4], cur = pts[i], next = pts[(i + 1) % 4];
-            const v1x = prev.x - cur.x, v1y = prev.y - cur.y;
-            const v2x = next.x - cur.x, v2y = next.y - cur.y;
-            const cosA = (v1x * v2x + v1y * v2y) / ((Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y)) || 1);
-            if (Math.abs(cosA) > 0.56) return null;
-          }
-
-          const area = 0.5 * Math.abs(
-            (pts[0].x * pts[1].y - pts[1].x * pts[0].y) +
-            (pts[1].x * pts[2].y - pts[2].x * pts[1].y) +
-            (pts[2].x * pts[3].y - pts[3].x * pts[2].y) +
-            (pts[3].x * pts[0].y - pts[0].x * pts[3].y)
-          );
-          const areaRatio = area / N;
-          if (areaRatio < 0.20 || areaRatio > 0.97) return null;
-
-          let edgeEnergy = 0, edgeSamples = 0, contrastSum = 0;
-          for (let e = 0; e < 4; e++) {
-            const a = pts[e], b = pts[(e + 1) % 4];
-            const len = Math.hypot(b.x - a.x, b.y - a.y);
-            const nx = -(b.y - a.y) / (len || 1) * (sign > 0 ? 1 : -1);
-            const ny = (b.x - a.x) / (len || 1) * (sign > 0 ? 1 : -1);
-            const steps = 16;
-            for (let k = 1; k < steps; k++) {
-              const t = k / steps;
-              const px = Math.round(a.x + (b.x - a.x) * t);
-              const py = Math.round(a.y + (b.y - a.y) * t);
-              let localMax = 0;
-              for (let dy = -1; dy <= 1; dy++) {
-                const yy = py + dy;
-                if (yy < 1 || yy >= h - 1) continue;
-                for (let dx = -1; dx <= 1; dx++) {
-                  const xx = px + dx;
-                  if (xx < 1 || xx >= w - 1) continue;
-                  const m = gMag[yy * w + xx];
-                  if (m > localMax) localMax = m;
-                }
-              }
-              edgeEnergy += Math.min(localMax, 240);
-              const ix = Math.max(0, Math.min(w - 1, Math.round(px + nx * 4)));
-              const iy = Math.max(0, Math.min(h - 1, Math.round(py + ny * 4)));
-              const ox = Math.max(0, Math.min(w - 1, Math.round(px - nx * 4)));
-              const oy = Math.max(0, Math.min(h - 1, Math.round(py - ny * 4)));
-              contrastSum += (paperScore[iy * w + ix] - paperScore[oy * w + ox]);
-              edgeSamples++;
-            }
-          }
-          const avgEdge = edgeSamples ? (edgeEnergy / edgeSamples) : 0;
-          const avgContrast = edgeSamples ? (contrastSum / edgeSamples) : 0;
-          if (avgEdge < 28 && avgContrast < 16) return null;
-
-          const totalScore = avgEdge * 1.15 + Math.max(0, avgContrast) * 1.65 + areaRatio * 22;
-          return {
-            score: totalScore,
-            quad: pts.map(p => ({ x: p.x / w, y: p.y / h }))
-          };
-        }
-
-        const candidates = [];
-
-        // === PHƯƠNG PHÁP A: BẮT 4 CẠNH SOBEL ĐA KÊNH + KHỚP 4 ĐƯỜNG THẲNG RANSAC ===
-        const topPts = [], botPts = [], leftPts = [], rightPts = [];
-        const xStep = Math.max(2, Math.round(w / 48));
-        const yStep = Math.max(2, Math.round(h / 64));
-
-        const yTopMax = Math.round(h * 0.45);
-        for (let x = Math.round(w * 0.08); x < Math.round(w * 0.92); x += xStep) {
-          let bestY = -1, bestW = edgeFloor;
-          for (let y = 2; y < yTopMax; y++) {
-            const idx = y * w + x;
-            const ay = Math.abs(gyArr[idx]), ax = Math.abs(gxArr[idx]);
-            if (ay > bestW && ay > ax * 1.35) {
-              const boost = (gyArr[idx] > 0) ? 1.25 : 0.85;
-              if (ay * boost > bestW) { bestW = ay * boost; bestY = y; }
-            }
-          }
-          if (bestY !== -1) topPts.push({ x: x, y: bestY, w: bestW });
-        }
-
-        const yBotMin = Math.round(h * 0.55);
-        for (let x = Math.round(w * 0.08); x < Math.round(w * 0.92); x += xStep) {
-          let bestY = -1, bestW = edgeFloor;
-          for (let y = h - 3; y > yBotMin; y--) {
-            const idx = y * w + x;
-            const ay = Math.abs(gyArr[idx]), ax = Math.abs(gxArr[idx]);
-            if (ay > bestW && ay > ax * 1.35) {
-              const boost = (gyArr[idx] < 0) ? 1.25 : 0.85;
-              if (ay * boost > bestW) { bestW = ay * boost; bestY = y; }
-            }
-          }
-          if (bestY !== -1) botPts.push({ x: x, y: bestY, w: bestW });
-        }
-
-        const xLeftMax = Math.round(w * 0.45);
-        for (let y = Math.round(h * 0.08); y < Math.round(h * 0.92); y += yStep) {
-          let bestX = -1, bestW = edgeFloor;
-          for (let x = 2; x < xLeftMax; x++) {
-            const idx = y * w + x;
-            const ax = Math.abs(gxArr[idx]), ay = Math.abs(gyArr[idx]);
-            if (ax > bestW && ax > ay * 1.35) {
-              const boost = (gxArr[idx] > 0) ? 1.25 : 0.85;
-              if (ax * boost > bestW) { bestW = ax * boost; bestX = x; }
-            }
-          }
-          if (bestX !== -1) leftPts.push({ x: bestX, y: y, w: bestW });
-        }
-
-        const xRightMin = Math.round(w * 0.55);
-        for (let y = Math.round(h * 0.08); y < Math.round(h * 0.92); y += yStep) {
-          let bestX = -1, bestW = edgeFloor;
-          for (let x = w - 3; x > xRightMin; x--) {
-            const idx = y * w + x;
-            const ax = Math.abs(gxArr[idx]), ay = Math.abs(gyArr[idx]);
-            if (ax > bestW && ax > ay * 1.35) {
-              const boost = (gxArr[idx] < 0) ? 1.25 : 0.85;
-              if (ax * boost > bestW) { bestW = ax * boost; bestX = x; }
-            }
-          }
-          if (bestX !== -1) rightPts.push({ x: bestX, y: y, w: bestW });
-        }
-
-        const lTop = fitLineRansac(topPts, true);
-        const lBot = fitLineRansac(botPts, true);
-        const lLeft = fitLineRansac(leftPts, false);
-        const lRight = fitLineRansac(rightPts, false);
-
-        if (lTop && lBot && lLeft && lRight) {
-          const tl = intersectHV(lTop, lLeft);
-          const tr = intersectHV(lTop, lRight);
-          const br = intersectHV(lBot, lRight);
-          const bl = intersectHV(lBot, lLeft);
-          if (tl && tr && br && bl) {
-            const resA = validateAndScoreQuad([tl, tr, br, bl]);
-            if (resA) candidates.push(resA);
-          }
-        }
-
-        // === PHƯƠNG PHÁP B: PHÂN TÁCH VÙNG GIẤY OTSU + TÌM TỨ GIÁC ĐA ĐIỂM ===
-        const hist = new Uint32Array(256);
-        for (let i = 0; i < N; i++) hist[paperScore[i] | 0]++;
-        let sumAll = 0;
-        for (let t = 0; t < 256; t++) sumAll += t * hist[t];
-        let sumB = 0, wB = 0, maxVar = -1, otsuT = 130;
-        for (let t = 0; t < 256; t++) {
-          wB += hist[t];
-          if (!wB) continue;
-          const wF = N - wB;
-          if (!wF) break;
-          sumB += t * hist[t];
-          const diff = sumB / wB - (sumAll - sumB) / wF;
-          const bv = wB * wF * diff * diff;
-          if (bv > maxVar) { maxVar = bv; otsuT = t; }
-        }
-
-        const th = Math.max(70, Math.min(220, Math.round(otsuT * 0.96)));
-        const mask = new Uint8Array(N);
-        for (let i = 0; i < N; i++) mask[i] = paperScore[i] >= th ? 1 : 0;
-
-        const clean = new Uint8Array(N);
-        for (let y = 1; y < h - 1; y++) {
-          const row = y * w;
-          for (let x = 1; x < w - 1; x++) {
-            const i = row + x;
-            if (mask[i] && mask[i - 1] && mask[i + 1] && mask[i - w] && mask[i + w]) clean[i] = 1;
-          }
-        }
-
-        const visited = new Uint8Array(N);
-        const queue = new Int32Array(N);
-        let bestPtsB = null, bestScB = 0;
-        for (let i = 0; i < N; i++) {
-          if (!clean[i] || visited[i]) continue;
-          let hd = 0, tlQ = 0;
-          queue[tlQ++] = i; visited[i] = 1;
-          let cnt = 0, sx = 0, sy = 0;
-          const pts = [];
-          while (hd < tlQ) {
-            const cur = queue[hd++];
-            const cy = (cur / w) | 0;
-            const cx = cur - cy * w;
-            cnt++; sx += cx; sy += cy;
-            if (cx === 0 || cx === w - 1 || cy === 0 || cy === h - 1 ||
-                !clean[cur - 1] || !clean[cur + 1] || !clean[cur - w] || !clean[cur + w]) {
-              pts.push(cx, cy);
-            }
-            if (cx > 0 && clean[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; queue[tlQ++] = cur - 1; }
-            if (cx < w - 1 && clean[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; queue[tlQ++] = cur + 1; }
-            if (cy > 0 && clean[cur - w] && !visited[cur - w]) { visited[cur - w] = 1; queue[tlQ++] = cur - w; }
-            if (cy < h - 1 && clean[cur + w] && !visited[cur + w]) { visited[cur + w] = 1; queue[tlQ++] = cur + w; }
-          }
-          const ar = cnt / N;
-          if (ar < 0.18 || ar > 0.96) continue;
-          const dc = Math.hypot((sx / cnt - w / 2) / w, (sy / cnt - h / 2) / h);
-          const cs = ar * (1.25 - dc);
-          if (cs > bestScB) { bestScB = cs; bestPtsB = pts; }
-        }
-
-        if (bestPtsB && bestPtsB.length >= 16) {
-          let tl = { x: 0, y: 0, v: 1e9 }, tr = { x: w, y: 0, v: -1e9 }, br = { x: w, y: h, v: -1e9 }, bl = { x: 0, y: h, v: 1e9 };
-          for (let i = 0; i < bestPtsB.length; i += 2) {
-            const x = bestPtsB[i], y = bestPtsB[i + 1], s = x + y, d = x - y;
-            if (s < tl.v) tl = { x: x, y: y, v: s };
-            if (d > tr.v) tr = { x: x, y: y, v: d };
-            if (s > br.v) br = { x: x, y: y, v: s };
-            if (d < bl.v) bl = { x: x, y: y, v: d };
-          }
-          const resB = validateAndScoreQuad([tl, tr, br, bl]);
-          if (resB) candidates.push(resB);
-        }
-
-        if (candidates.length === 0) return null;
-        candidates.sort(function(a, b) { return b.score - a.score; });
-        return candidates[0].score >= 55 ? candidates[0].quad : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
+    const isInAppWebview = /Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
 
     function postToClient(msg) {
-      const target = camClientWin || (appFrame && appFrame.contentWindow);
-      if (!target) return;
-      try { target.postMessage(msg, "*"); } catch (e) {}
+      const win = camClientWin || (appFrame && appFrame.contentWindow);
+      if (!win) return;
+      try { win.postMessage(msg, "*"); } catch (e) {}
     }
 
-    function pHasLiveStream() {
-      if (!pStream) return false;
-      const tracks = pStream.getVideoTracks ? pStream.getVideoTracks() : [];
-      return tracks.some(function(t) { return t.readyState === "live"; });
-    }
-
-    function pStopDetectLoop() {
-      if (pDetectTimer) { clearInterval(pDetectTimer); pDetectTimer = null; }
-      pSmoothQuad = null;
-      pMissCount = 0;
-      pStableCount = 0;
-      pRenderOverlay();
-    }
-
-    function pStartDetectLoop() {
-      if (pDetectTimer) clearInterval(pDetectTimer);
-      pSmoothQuad = null;
-      pMissCount = 0;
-      pStableCount = 0;
-      pDetectTimer = setInterval(pDetectTick, 165);
-    }
-
-    function pDetectTick() {
-      const modal = document.getElementById("parentCamModal");
-      if (!modal || !modal.classList.contains("open") || !pAutoEdgeOn) {
-        pSmoothQuad = null;
-        pRenderOverlay();
-        return;
+    function pShowLauncher(title) {
+      if (title) {
+        const t = document.getElementById("pLauncherTitle");
+        if (t) t.textContent = title;
       }
-      const v = document.getElementById("pcamVideo");
-      if (!v || !v.videoWidth || !v.videoHeight || v.paused) return;
-
-      const vw = v.videoWidth, vh = v.videoHeight, targetRatio = 3 / 4;
-      let sx = 0, sy = 0, sw = vw, sh = vh;
-      if (vw / vh > targetRatio) {
-        sw = Math.round(vh * targetRatio);
-        sx = Math.round((vw - sw) / 2);
-      } else {
-        sh = Math.round(vw / targetRatio);
-        sy = Math.round((vh - sh) / 2);
-      }
-      pWorkCtx.drawImage(v, sx, sy, sw, sh, 0, 0, 144, 192);
-      const q = detectDocQuadProFromCanvas_(pWorkCanvas, 192);
-
-      if (q) {
-        pMissCount = 0;
-        if (!pSmoothQuad) {
-          pSmoothQuad = q;
-          pStableCount = 1;
-        } else {
-          let maxDelta = 0;
-          for (let i = 0; i < 4; i++) {
-            const d = Math.hypot(q[i].x - pSmoothQuad[i].x, q[i].y - pSmoothQuad[i].y);
-            if (d > maxDelta) maxDelta = d;
-          }
-          if (maxDelta < 0.024) pStableCount = Math.min(10, pStableCount + 1);
-          else pStableCount = Math.max(0, pStableCount - 1);
-          const alpha = maxDelta > 0.12 ? 0.55 : 0.36;
-          pSmoothQuad = pSmoothQuad.map(function(pt, i) {
-            return { x: pt.x * (1 - alpha) + q[i].x * alpha, y: pt.y * (1 - alpha) + q[i].y * alpha };
-          });
-        }
-      } else {
-        pMissCount++;
-        if (pMissCount >= 4) {
-          pSmoothQuad = null;
-          pStableCount = 0;
-        }
-      }
-      pRenderOverlay();
+      document.getElementById("pNativeLauncher").classList.add("open");
     }
 
-    function pRenderOverlay() {
-      const canvas = document.getElementById("pcamOverlay");
-      const badge = document.getElementById("pcamDetectBadge");
-      const shutter = document.getElementById("pcamShutterBtn");
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dw = Math.round(rect.width), dh = Math.round(rect.height);
-      if (!dw || !dh) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(dw * dpr) || canvas.height !== Math.round(dh * dpr)) {
-        canvas.width = Math.round(dw * dpr);
-        canvas.height = Math.round(dh * dpr);
-      }
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, dw, dh);
-
-      if (!pAutoEdgeOn) {
-        if (badge) { badge.classList.remove("locked"); badge.textContent = "Đặt trang vở gọn trong khung 3:4"; }
-        if (shutter) shutter.classList.remove("locked");
-        return;
-      }
-
-      if (!pSmoothQuad) {
-        if (badge) { badge.classList.remove("locked"); badge.textContent = "Đưa trang tập vào khung 3:4"; }
-        if (shutter) shutter.classList.remove("locked");
-        return;
-      }
-
-      const locked = pStableCount >= 3;
-      const pts = pSmoothQuad.map(function(p) { return { x: p.x * dw, y: p.y * dh }; });
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      ctx.lineTo(pts[1].x, pts[1].y);
-      ctx.lineTo(pts[2].x, pts[2].y);
-      ctx.lineTo(pts[3].x, pts[3].y);
-      ctx.closePath();
-      ctx.fillStyle = locked ? "rgba(34, 197, 94, 0.16)" : "rgba(52, 211, 153, 0.10)";
-      ctx.fill();
-
-      ctx.lineWidth = locked ? 3 : 2.2;
-      ctx.strokeStyle = locked ? "#22C55E" : "#34D399";
-      ctx.shadowColor = locked ? "rgba(34, 197, 94, 0.85)" : "rgba(52, 211, 153, 0.55)";
-      ctx.shadowBlur = locked ? 10 : 6;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      pts.forEach(function(p) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, locked ? 6 : 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = locked ? "#4ADE80" : "#6EE7B7";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      if (badge) {
-        badge.classList.toggle("locked", locked);
-        badge.textContent = locked ? "✓ Đã bắt khung trang tập — Bấm chụp!" : "Đang ôm sát mép trang tập...";
-      }
-      if (shutter) shutter.classList.toggle("locked", locked);
+    function pCloseLauncher() {
+      document.getElementById("pNativeLauncher").classList.remove("open");
     }
 
-    function pStopStream() {
-      pStopDetectLoop();
-      if (pStream) {
-        try { pStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
-        pStream = null;
-      }
-      pTorch = false;
-      const v = document.getElementById("pcamVideo");
-      if (v) v.srcObject = null;
-      const tb = document.getElementById("pcamTorchBtn");
-      if (tb) { tb.classList.remove("torch-on"); tb.style.display = "none"; }
+    function pSetBarState(visible, labelText) {
+      const bar = document.getElementById("pNativeCamBar");
+      const lbl = document.getElementById("pNativeCamBarLabel");
+      const note = document.getElementById("pWebviewNote");
+      if (lbl && labelText) lbl.textContent = labelText;
+      if (note) note.classList.toggle("show", !!visible && isInAppWebview);
+      if (bar) bar.classList.toggle("show", !!visible);
     }
 
-    function pHideKeepStream() {
-      pStopDetectLoop();
-      document.getElementById("parentCamModal").classList.remove("open");
-      const v = document.getElementById("pcamVideo");
-      if (v) { try { v.pause(); } catch (e) {} }
-    }
+    async function pDecodeAndSendFile(file) {
+      const loader = document.getElementById("pNativeLoading");
+      if (loader) loader.classList.add("open");
+      pCloseLauncher();
 
-    function pCamCloseAndStop() {
-      pStopStream();
-      document.getElementById("parentCamModal").classList.remove("open");
-    }
-
-    function pCamFallback() {
-      pCamCloseAndStop();
-      postToClient({ type: "PARENT_CAM_FALLBACK" });
-    }
-
-    function pCamToggleAutoEdge() {
-      pAutoEdgeOn = !pAutoEdgeOn;
-      const b = document.getElementById("pcamAutoBtn");
-      if (b) b.classList.toggle("active", pAutoEdgeOn);
-      if (!pAutoEdgeOn) { pSmoothQuad = null; pStableCount = 0; }
-      pRenderOverlay();
-    }
-
-    function pCamToggleGrid() {
-      const g = document.getElementById("pcamGrid");
-      const b = document.getElementById("pcamGridBtn");
-      if (!g) return;
-      const off = g.classList.toggle("grid-off");
-      if (b) b.classList.toggle("active", !off);
-    }
-
-    function pCamFocusFx(ev, frameEl) {
-      const ring = document.getElementById("pcamFocus");
-      if (!ring || !frameEl) return;
-      const rect = frameEl.getBoundingClientRect();
-      ring.style.left = (ev.clientX - rect.left) + "px";
-      ring.style.top = (ev.clientY - rect.top) + "px";
-      ring.classList.remove("show");
-      void ring.offsetWidth;
-      ring.classList.add("show");
-      clearTimeout(window._pFocusT);
-      window._pFocusT = setTimeout(function() { ring.classList.remove("show"); }, 850);
+      let bmp = null;
+      let objUrl = "";
       try {
-        if (pStream) {
-          const track = pStream.getVideoTracks()[0];
-          if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
-            const caps = track.getCapabilities();
-            const nx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / (rect.width || 1)));
-            const ny = Math.max(0, Math.min(1, (ev.clientY - rect.top) / (rect.height || 1)));
-            if (caps && Array.isArray(caps.focusMode)) {
-              const adv = {};
-              if (caps.focusMode.indexOf("single-shot") !== -1) adv.focusMode = "single-shot";
-              else if (caps.focusMode.indexOf("continuous") !== -1) adv.focusMode = "continuous";
-              if (caps.pointsOfInterest) adv.pointsOfInterest = [{ x: nx, y: ny }];
-              if (Object.keys(adv).length > 0) {
-                track.applyConstraints({ advanced: [adv] }).catch(function() {});
-                if (adv.focusMode === "single-shot" && caps.focusMode.indexOf("continuous") !== -1) {
-                  setTimeout(function() {
-                    track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function() {});
-                  }, 1400);
-                }
-              }
-            }
-          }
-        }
-      } catch (e) {}
-    }
+        let src = null;
+        let rawW = 0, rawH = 0;
 
-    function fitParentCamFrame34() {
-      const stage = document.getElementById("pcamStage");
-      const frame = document.getElementById("pcamFrame34");
-      if (!stage || !frame) return;
-      const availW = Math.max(200, stage.clientWidth - 14);
-      const availH = Math.max(240, stage.clientHeight - 10);
-      let fw = availW;
-      let fh = fw * (4 / 3);
-      if (fh > availH) {
-        fh = availH;
-        fw = fh * (3 / 4);
-      }
-      frame.style.width = Math.round(fw) + "px";
-      frame.style.height = Math.round(fh) + "px";
-      pRenderOverlay();
-    }
-
-    function pShowCamError(msg) {
-      const box = document.getElementById("pcamErrBox");
-      const txt = document.getElementById("pcamErrMsg");
-      if (txt && msg) txt.textContent = msg;
-      if (box) box.classList.add("show");
-    }
-
-    function pHideCamError() {
-      const box = document.getElementById("pcamErrBox");
-      if (box) box.classList.remove("show");
-    }
-
-    async function pStartStream(forceRestart) {
-      pHideCamError();
-      const v = document.getElementById("pcamVideo");
-      if (!forceRestart && pHasLiveStream()) {
-        if (v.srcObject !== pStream) v.srcObject = pStream;
-        await v.play();
-        fitParentCamFrame34();
-        pStartDetectLoop();
-        return;
-      }
-      pStopStream();
-      let stream = null;
-      const tryConstraints = [
-        { facingMode: { ideal: pFacing }, width: { ideal: 4032 }, height: { ideal: 3024 } },
-        { facingMode: { ideal: pFacing }, width: { ideal: 2880 }, height: { ideal: 2160 } },
-        { facingMode: { ideal: pFacing }, width: { ideal: 1920 }, height: { ideal: 1440 } },
-        { facingMode: { ideal: pFacing } }
-      ];
-      let lastErr = null;
-      for (let i = 0; i < tryConstraints.length && !stream; i++) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: tryConstraints[i], audio: false });
-        } catch (ce) {
-          lastErr = ce;
-        }
-      }
-      if (!stream) throw (lastErr || new Error("Không mở được camera."));
-      pStream = stream;
-      v.srcObject = stream;
-      await v.play();
-      fitParentCamFrame34();
-      pStartDetectLoop();
-      try {
-        const track = stream.getVideoTracks()[0];
-        if (track && typeof track.getCapabilities === "function") {
-          const caps = track.getCapabilities();
-          const tb = document.getElementById("pcamTorchBtn");
-          if (tb && caps && caps.torch) tb.style.display = "inline-flex";
-          if (caps && typeof track.applyConstraints === "function") {
-            const advAuto = {};
-            if (Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") !== -1) advAuto.focusMode = "continuous";
-            if (Array.isArray(caps.exposureMode) && caps.exposureMode.indexOf("continuous") !== -1) advAuto.exposureMode = "continuous";
-            if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.indexOf("continuous") !== -1) advAuto.whiteBalanceMode = "continuous";
-            if (Object.keys(advAuto).length > 0) {
-              track.applyConstraints({ advanced: [advAuto] }).catch(function() {});
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function pRetryOpenCam() {
-      try {
-        await pStartStream(true);
-      } catch (err) {
-        pShowCamError("Trình duyệt đang chặn quyền Máy ảnh. Hãy bấm Đồng ý khi được hỏi, hoặc mở link bằng Chrome / Safari.");
-      }
-    }
-
-    async function pOpenCam(title) {
-      if (title) document.getElementById("pcamTitle").textContent = title;
-      const tip = document.getElementById("pcamWebviewTip");
-      if (tip) {
-        const isInApp = /Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
-        tip.classList.toggle("show", isInApp);
-      }
-      document.getElementById("parentCamModal").classList.add("open");
-      setTimeout(fitParentCamFrame34, 20);
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        pShowCamError("Trình duyệt này không hỗ trợ camera trực tiếp. Bấm 'Dùng Camera máy' bên dưới.");
-        return;
-      }
-      try {
-        await pStartStream(false);
-      } catch (err) {
-        // KHÔNG tự động nhảy vào thư viện ảnh — cho phép thử mở lại Camera 3:4 ngay tại chỗ
-        pShowCamError("Chưa cấp quyền Máy ảnh. Bấm 'Thử mở lại Camera 3:4' rồi chọn Đồng ý (hoặc mở web bằng Chrome/Safari).");
-      }
-    }
-
-    async function pCamSwitchFacing() {
-      pFacing = (pFacing === "environment") ? "user" : "environment";
-      try {
-        await pStartStream(true);
-      } catch (err) {
-        pShowCamError("Không đổi được camera trên thiết bị này. Bấm thử mở lại.");
-      }
-    }
-
-    window.addEventListener("resize", function() {
-      const m = document.getElementById("parentCamModal");
-      if (m && m.classList.contains("open")) fitParentCamFrame34();
-    });
-
-    async function pCamToggleTorch() {
-      if (!pStream) return;
-      const track = pStream.getVideoTracks()[0];
-      if (!track || typeof track.applyConstraints !== "function") return;
-      try {
-        pTorch = !pTorch;
-        await track.applyConstraints({ advanced: [{ torch: pTorch }] });
-        document.getElementById("pcamTorchBtn").classList.toggle("torch-on", pTorch);
-      } catch (e) { pTorch = false; }
-    }
-
-    function pLoadBlobToImage_(blob) {
-      return new Promise(function(resolve, reject) {
-        const url = URL.createObjectURL(blob);
-        const img = new Image();
-        img.onload = function() {
-          resolve({ img: img, url: url });
-        };
-        img.onerror = function(err) {
-          URL.revokeObjectURL(url);
-          reject(err);
-        };
-        img.src = url;
-      });
-    }
-
-    async function pCamCapture34() {
-      const v = document.getElementById("pcamVideo");
-      if (!v || !v.videoWidth || !v.videoHeight || pCapturing) return;
-      pCapturing = true;
-      const shutterBtn = document.getElementById("pcamShutterBtn");
-      if (shutterBtn) shutterBtn.style.opacity = "0.65";
-
-      try {
-        const vw = v.videoWidth, vh = v.videoHeight;
-        const targetRatio = 3 / 4;
-        const fx = document.getElementById("pcamFlash");
-        if (fx) {
-          fx.classList.add("bang");
-          setTimeout(function() { fx.classList.remove("bang"); }, 120);
-        }
-
-        let capturedQuad = (pAutoEdgeOn && pSmoothQuad) ? pSmoothQuad.map(function(p) { return { x: p.x, y: p.y }; }) : null;
-        const capturedSharp = pSharpLevel;
-        let dataUrl = "";
-        let captureSource = "video";
-        let rawW = vw, rawH = vh;
-
-        // V9.6 PRO: Ưu tiên chụp ẢNH TĨNH phần cứng (ImageCapture.takePhoto) trên Android Chrome / Samsung Internet
-        const track = (pStream && pStream.getVideoTracks) ? pStream.getVideoTracks()[0] : null;
-        if (track && track.readyState === "live" && typeof window.ImageCapture === "function") {
+        if (typeof createImageBitmap === "function") {
           try {
-            const ic = new window.ImageCapture(track);
-            let blob = null;
-            try {
-              if (typeof ic.getPhotoCapabilities === "function") {
-                const pc = await ic.getPhotoCapabilities();
-                const opts = {};
-                if (pc && pc.imageWidth && pc.imageWidth.max) opts.imageWidth = pc.imageWidth.max;
-                if (pc && pc.imageHeight && pc.imageHeight.max) opts.imageHeight = pc.imageHeight.max;
-                blob = await ic.takePhoto(Object.keys(opts).length ? opts : undefined);
-              } else {
-                blob = await ic.takePhoto();
-              }
-            } catch (optErr) {
-              blob = await ic.takePhoto();
-            }
-
-            if (blob && blob.size > 0) {
-              const loaded = await pLoadBlobToImage_(blob);
-              const img = loaded.img;
-              try {
-                rawW = img.naturalWidth || img.width;
-                rawH = img.naturalHeight || img.height;
-                const imgRatio = rawW / (rawH || 1);
-                const vidRatio = vw / (vh || 1);
-                const sameShape = Math.abs(imgRatio - vidRatio) < 0.14;
-
-                let sx = 0, sy = 0, sw = rawW, sh = rawH;
-                if (sameShape) {
-                  if (rawW / rawH > targetRatio) {
-                    sw = Math.round(rawH * targetRatio);
-                    sx = Math.round((rawW - sw) / 2);
-                  } else {
-                    sh = Math.round(rawW / targetRatio);
-                    sy = Math.round((rawH - sh) / 2);
-                  }
-                } else {
-                  // Tỷ lệ/hướng khác với khung video -> giữ nguyên ảnh gốc nét đầy đủ và để trình căn viền tự bắt lại
-                  capturedQuad = null;
-                }
-
-                const maxSide = 3072;
-                let outW = sw, outH = sh;
-                if (outW > maxSide || outH > maxSide) {
-                  const r = Math.min(maxSide / outW, maxSide / outH);
-                  outW = Math.round(outW * r);
-                  outH = Math.round(outH * r);
-                }
-                const c = document.createElement("canvas");
-                c.width = outW;
-                c.height = outH;
-                const cCtx = c.getContext("2d");
-                cCtx.imageSmoothingEnabled = true;
-                cCtx.imageSmoothingQuality = "high";
-                cCtx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-                dataUrl = c.toDataURL("image/jpeg", 0.95);
-                captureSource = "photo";
-              } finally {
-                URL.revokeObjectURL(loaded.url);
-              }
-            }
-          } catch (icErr) {
-            // Máy/trình duyệt không hỗ trợ takePhoto -> fallback xuống khung video bên dưới
+            bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+            src = bmp;
+            rawW = bmp.width;
+            rawH = bmp.height;
+          } catch (e1) {
+            bmp = null;
           }
         }
 
-        if (!dataUrl) {
-          let sx = 0, sy = 0, sw = vw, sh = vh;
-          if (vw / vh > targetRatio) {
-            sw = Math.round(vh * targetRatio);
-            sx = Math.round((vw - sw) / 2);
-          } else {
-            sh = Math.round(vw / targetRatio);
-            sy = Math.round((vh - sh) / 2);
-          }
-          rawW = sw; rawH = sh;
-          const outH = Math.min(sh, 2400);
-          const outW = Math.round(outH * targetRatio);
-          const c = document.createElement("canvas");
-          c.width = outW;
-          c.height = outH;
-          const cCtx = c.getContext("2d");
-          cCtx.imageSmoothingEnabled = true;
-          cCtx.imageSmoothingQuality = "high";
-          cCtx.drawImage(v, sx, sy, sw, sh, 0, 0, outW, outH);
-          dataUrl = c.toDataURL("image/jpeg", 0.95);
-          captureSource = "video";
-        }
-
-        setTimeout(function() {
-          pHideKeepStream();
-          postToClient({
-            type: "PARENT_CAM_CAPTURED",
-            dataUrl: dataUrl,
-            detectedQuad: capturedQuad,
-            sharpLevel: capturedSharp,
-            captureSource: captureSource,
-            rawW: rawW,
-            rawH: rawH
+        if (!src) {
+          objUrl = URL.createObjectURL(file);
+          src = await new Promise(function(resolve, reject) {
+            const img = new Image();
+            img.onload = function() { resolve(img); };
+            img.onerror = reject;
+            img.src = objUrl;
           });
-        }, 60);
+          rawW = src.naturalWidth || src.width;
+          rawH = src.naturalHeight || src.height;
+        }
+
+        const maxDim = 3072;
+        let outW = rawW, outH = rawH;
+        if (outW > maxDim || outH > maxDim) {
+          const r = Math.min(maxDim / outW, maxDim / outH);
+          outW = Math.round(outW * r);
+          outH = Math.round(outH * r);
+        }
+        const cv = document.createElement("canvas");
+        cv.width = outW;
+        cv.height = outH;
+        const ctx = cv.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, 0, 0, outW, outH);
+        const dataUrl = cv.toDataURL("image/jpeg", 0.95);
+
+        postToClient({
+          type: "PARENT_NATIVE_CAPTURED",
+          dataUrl: dataUrl,
+          rawW: rawW,
+          rawH: rawH
+        });
+      } catch (err) {
+        postToClient({ type: "PARENT_NATIVE_ERROR", message: "Không đọc được ảnh từ Camera gốc. Vui lòng chụp lại." });
       } finally {
-        pCapturing = false;
-        if (shutterBtn) shutterBtn.style.opacity = "";
+        if (bmp && typeof bmp.close === "function") {
+          try { bmp.close(); } catch (e) {}
+        }
+        if (objUrl) {
+          try { URL.revokeObjectURL(objUrl); } catch (e) {}
+        }
+        if (loader) loader.classList.remove("open");
       }
     }
+
+    document.getElementById("pNativeCamInput").addEventListener("change", function(e) {
+      const f = e.target && e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      pDecodeAndSendFile(f);
+    });
 
     window.addEventListener("message", function(ev) {
       const d = ev && ev.data;
       if (!d || typeof d !== "object") return;
-      if (d.type === "PING_PARENT_CAM") {
+      if (d.type === "PING_PARENT_NATIVE_CAM") {
         if (ev.source) camClientWin = ev.source;
-        postToClient({ type: "PARENT_CAM_READY" });
-      } else if (d.type === "OPEN_PARENT_CAM_34") {
+        postToClient({ type: "PARENT_NATIVE_CAM_READY", inAppWebview: isInAppWebview });
+      } else if (d.type === "SET_NATIVE_CAM_BAR") {
         if (ev.source) camClientWin = ev.source;
-        postToClient({ type: "PARENT_CAM_ACK" });
-        pOpenCam(d.title);
-      } else if (d.type === "STOP_PARENT_CAM") {
-        if (d.force) pCamCloseAndStop();
-        else pHideKeepStream();
+        pSetBarState(!!d.visible, d.label || "");
+      } else if (d.type === "OPEN_NATIVE_CAM_LAUNCHER") {
+        if (ev.source) camClientWin = ev.source;
+        pShowLauncher(d.title || "");
+      } else if (d.type === "CLOSE_NATIVE_CAM_LAUNCHER") {
+        pCloseLauncher();
       }
     });
-
-    window.addEventListener("pagehide", function() { pStopStream(); });
   </script>
 </body>
 </html>
