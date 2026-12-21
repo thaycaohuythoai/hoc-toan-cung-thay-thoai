@@ -419,9 +419,9 @@
         <button type="button" class="pcam-sharp-btn" data-sharp="90" onclick="pCamSetSharp(90)">Rất nét</button>
       </div>
       <div class="pcam-row">
-        <button type="button" class="pcam-deck-btn" onclick="pCamFallback()" title="Mở camera gốc của máy">
+        <button type="button" class="pcam-deck-btn" onclick="pCamFallback()" title="Mở camera gốc điện thoại (nét nhất)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>Máy</span>
+          <span>Gốc</span>
         </button>
         <button type="button" id="pcamShutterBtn" class="pcam-shutter" onclick="pCamCapture34()" title="Chụp ảnh tỷ lệ 3:4"></button>
         <button type="button" class="pcam-deck-btn" onclick="pCamSwitchFacing()" title="Đổi camera trước/sau">
@@ -446,6 +446,7 @@
     let pFacing = "environment";
     let pTorch = false;
     let pAutoEdgeOn = true;
+    let pCapturing = false;
     let pSharpLevel = 60;
     try {
       const savedSharp = parseInt(localStorage.getItem("PCAM_SHARP_LEVEL"), 10);
@@ -1154,34 +1155,21 @@
       }
       pStopStream();
       let stream = null;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: pFacing },
-            aspectRatio: { ideal: 0.75 },
-            width: { ideal: 2160 },
-            height: { ideal: 2880 }
-          },
-          audio: false
-        });
-      } catch (e0) {
+      const tryConstraints = [
+        { facingMode: { ideal: pFacing }, width: { ideal: 4032 }, height: { ideal: 3024 } },
+        { facingMode: { ideal: pFacing }, width: { ideal: 2880 }, height: { ideal: 2160 } },
+        { facingMode: { ideal: pFacing }, width: { ideal: 1920 }, height: { ideal: 1440 } },
+        { facingMode: { ideal: pFacing } }
+      ];
+      let lastErr = null;
+      for (let i = 0; i < tryConstraints.length && !stream; i++) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: pFacing },
-              aspectRatio: { ideal: 0.75 },
-              width: { ideal: 1440 },
-              height: { ideal: 1920 }
-            },
-            audio: false
-          });
-        } catch (e1) {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: pFacing } },
-            audio: false
-          });
+          stream = await navigator.mediaDevices.getUserMedia({ video: tryConstraints[i], audio: false });
+        } catch (ce) {
+          lastErr = ce;
         }
       }
+      if (!stream) throw (lastErr || new Error("Không mở được camera."));
       pStream = stream;
       v.srcObject = stream;
       await v.play();
@@ -1193,8 +1181,14 @@
           const caps = track.getCapabilities();
           const tb = document.getElementById("pcamTorchBtn");
           if (tb && caps && caps.torch) tb.style.display = "inline-flex";
-          if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") !== -1 && typeof track.applyConstraints === "function") {
-            track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function() {});
+          if (caps && typeof track.applyConstraints === "function") {
+            const advAuto = {};
+            if (Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") !== -1) advAuto.focusMode = "continuous";
+            if (Array.isArray(caps.exposureMode) && caps.exposureMode.indexOf("continuous") !== -1) advAuto.exposureMode = "continuous";
+            if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.indexOf("continuous") !== -1) advAuto.whiteBalanceMode = "continuous";
+            if (Object.keys(advAuto).length > 0) {
+              track.applyConstraints({ advanced: [advAuto] }).catch(function() {});
+            }
           }
         }
       } catch (e) {}
@@ -1254,41 +1248,151 @@
       } catch (e) { pTorch = false; }
     }
 
-    function pCamCapture34() {
-      const v = document.getElementById("pcamVideo");
-      if (!v || !v.videoWidth || !v.videoHeight) return;
-      const vw = v.videoWidth, vh = v.videoHeight;
-      const targetRatio = 3 / 4;
-      let sx = 0, sy = 0, sw = vw, sh = vh;
-      if (vw / vh > targetRatio) {
-        sw = Math.round(vh * targetRatio);
-        sx = Math.round((vw - sw) / 2);
-      } else {
-        sh = Math.round(vw / targetRatio);
-        sy = Math.round((vh - sh) / 2);
-      }
-      const outH = Math.min(sh, 2400);
-      const outW = Math.round(outH * targetRatio);
-      const c = document.createElement("canvas");
-      c.width = outW;
-      c.height = outH;
-      const cCtx = c.getContext("2d");
-      cCtx.imageSmoothingEnabled = true;
-      cCtx.imageSmoothingQuality = "high";
-      cCtx.drawImage(v, sx, sy, sw, sh, 0, 0, outW, outH);
-      const dataUrl = c.toDataURL("image/jpeg", 0.96);
-      const capturedQuad = (pAutoEdgeOn && pSmoothQuad) ? pSmoothQuad.map(function(p) { return { x: p.x, y: p.y }; }) : null;
-      const capturedSharp = pSharpLevel;
+    function pLoadBlobToImage_(blob) {
+      return new Promise(function(resolve, reject) {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = function() {
+          resolve({ img: img, url: url });
+        };
+        img.onerror = function(err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    }
 
-      const fx = document.getElementById("pcamFlash");
-      if (fx) {
-        fx.classList.add("bang");
-        setTimeout(function() { fx.classList.remove("bang"); }, 120);
+    async function pCamCapture34() {
+      const v = document.getElementById("pcamVideo");
+      if (!v || !v.videoWidth || !v.videoHeight || pCapturing) return;
+      pCapturing = true;
+      const shutterBtn = document.getElementById("pcamShutterBtn");
+      if (shutterBtn) shutterBtn.style.opacity = "0.65";
+
+      try {
+        const vw = v.videoWidth, vh = v.videoHeight;
+        const targetRatio = 3 / 4;
+        const fx = document.getElementById("pcamFlash");
+        if (fx) {
+          fx.classList.add("bang");
+          setTimeout(function() { fx.classList.remove("bang"); }, 120);
+        }
+
+        let capturedQuad = (pAutoEdgeOn && pSmoothQuad) ? pSmoothQuad.map(function(p) { return { x: p.x, y: p.y }; }) : null;
+        const capturedSharp = pSharpLevel;
+        let dataUrl = "";
+        let captureSource = "video";
+        let rawW = vw, rawH = vh;
+
+        // V9.6 PRO: Ưu tiên chụp ẢNH TĨNH phần cứng (ImageCapture.takePhoto) trên Android Chrome / Samsung Internet
+        const track = (pStream && pStream.getVideoTracks) ? pStream.getVideoTracks()[0] : null;
+        if (track && track.readyState === "live" && typeof window.ImageCapture === "function") {
+          try {
+            const ic = new window.ImageCapture(track);
+            let blob = null;
+            try {
+              if (typeof ic.getPhotoCapabilities === "function") {
+                const pc = await ic.getPhotoCapabilities();
+                const opts = {};
+                if (pc && pc.imageWidth && pc.imageWidth.max) opts.imageWidth = pc.imageWidth.max;
+                if (pc && pc.imageHeight && pc.imageHeight.max) opts.imageHeight = pc.imageHeight.max;
+                blob = await ic.takePhoto(Object.keys(opts).length ? opts : undefined);
+              } else {
+                blob = await ic.takePhoto();
+              }
+            } catch (optErr) {
+              blob = await ic.takePhoto();
+            }
+
+            if (blob && blob.size > 0) {
+              const loaded = await pLoadBlobToImage_(blob);
+              const img = loaded.img;
+              try {
+                rawW = img.naturalWidth || img.width;
+                rawH = img.naturalHeight || img.height;
+                const imgRatio = rawW / (rawH || 1);
+                const vidRatio = vw / (vh || 1);
+                const sameShape = Math.abs(imgRatio - vidRatio) < 0.14;
+
+                let sx = 0, sy = 0, sw = rawW, sh = rawH;
+                if (sameShape) {
+                  if (rawW / rawH > targetRatio) {
+                    sw = Math.round(rawH * targetRatio);
+                    sx = Math.round((rawW - sw) / 2);
+                  } else {
+                    sh = Math.round(rawW / targetRatio);
+                    sy = Math.round((rawH - sh) / 2);
+                  }
+                } else {
+                  // Tỷ lệ/hướng khác với khung video -> giữ nguyên ảnh gốc nét đầy đủ và để trình căn viền tự bắt lại
+                  capturedQuad = null;
+                }
+
+                const maxSide = 3072;
+                let outW = sw, outH = sh;
+                if (outW > maxSide || outH > maxSide) {
+                  const r = Math.min(maxSide / outW, maxSide / outH);
+                  outW = Math.round(outW * r);
+                  outH = Math.round(outH * r);
+                }
+                const c = document.createElement("canvas");
+                c.width = outW;
+                c.height = outH;
+                const cCtx = c.getContext("2d");
+                cCtx.imageSmoothingEnabled = true;
+                cCtx.imageSmoothingQuality = "high";
+                cCtx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+                dataUrl = c.toDataURL("image/jpeg", 0.95);
+                captureSource = "photo";
+              } finally {
+                URL.revokeObjectURL(loaded.url);
+              }
+            }
+          } catch (icErr) {
+            // Máy/trình duyệt không hỗ trợ takePhoto -> fallback xuống khung video bên dưới
+          }
+        }
+
+        if (!dataUrl) {
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (vw / vh > targetRatio) {
+            sw = Math.round(vh * targetRatio);
+            sx = Math.round((vw - sw) / 2);
+          } else {
+            sh = Math.round(vw / targetRatio);
+            sy = Math.round((vh - sh) / 2);
+          }
+          rawW = sw; rawH = sh;
+          const outH = Math.min(sh, 2400);
+          const outW = Math.round(outH * targetRatio);
+          const c = document.createElement("canvas");
+          c.width = outW;
+          c.height = outH;
+          const cCtx = c.getContext("2d");
+          cCtx.imageSmoothingEnabled = true;
+          cCtx.imageSmoothingQuality = "high";
+          cCtx.drawImage(v, sx, sy, sw, sh, 0, 0, outW, outH);
+          dataUrl = c.toDataURL("image/jpeg", 0.95);
+          captureSource = "video";
+        }
+
+        setTimeout(function() {
+          pHideKeepStream();
+          postToClient({
+            type: "PARENT_CAM_CAPTURED",
+            dataUrl: dataUrl,
+            detectedQuad: capturedQuad,
+            sharpLevel: capturedSharp,
+            captureSource: captureSource,
+            rawW: rawW,
+            rawH: rawH
+          });
+        }, 60);
+      } finally {
+        pCapturing = false;
+        if (shutterBtn) shutterBtn.style.opacity = "";
       }
-      setTimeout(function() {
-        pHideKeepStream();
-        postToClient({ type: "PARENT_CAM_CAPTURED", dataUrl: dataUrl, detectedQuad: capturedQuad, sharpLevel: capturedSharp });
-      }, 95);
     }
 
     window.addEventListener("message", function(ev) {
