@@ -104,7 +104,7 @@
       pointer-events: none;
     }
 
-    /* V9.9 PRO: THANH CHỤP KÍNH MỜ 1 DÒNG GỌN ĐẸP Ở ĐÁY MÀN HÌNH */
+    /* V9.9.1 PRO: THANH CHỤP CHÍNH KÍNH MỜ 1 DÒNG (CHẠM LÀ CHỤP LUÔN) */
     .p-cam-bar {
       display: none;
       position: fixed;
@@ -190,73 +190,55 @@
       flex-shrink: 0;
     }
 
-    /* MÀN HÌNH 1 CHẠM CHO + CHỤP TIẾP / CHỤP LẠI */
-    .p-launcher {
+    /* V9.9.1 PRO: THANH HÀNH ĐỘNG TRỰC TIẾP CHO BƯỚC 1 & BƯỚC 2 (KHÔNG QUA MÀN "CHỤP NGAY") */
+    .p-scan-bar {
       display: none;
       position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: rgba(9, 13, 22, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #F8FAFC;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px));
-      gap: 20px;
-      text-align: center;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99995;
+      background: #0B1120;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 9px 12px calc(11px + env(safe-area-inset-bottom, 0px));
     }
-    .p-launcher.open { display: flex; }
-    .p-launcher-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
+    .p-scan-bar.show { display: block; }
+    .p-scan-row {
+      display: none;
+      gap: 7px;
+      max-width: 680px;
+      margin: 0 auto;
     }
-    .p-launcher-sub {
-      font-size: 13.5px;
-      color: #94A3B8;
-      max-width: 290px;
-      line-height: 1.5;
-    }
-    .p-launcher-ring {
-      padding: 8px;
-      border-radius: 50%;
-      border: 2px solid rgba(16, 185, 129, 0.40);
-      background: rgba(16, 185, 129, 0.08);
-    }
-    .p-launcher-shutter {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 148px;
-      height: 148px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-      border: 4px solid #FFFFFF;
-      color: #FFFFFF;
-      font-size: 14.5px;
-      font-weight: 800;
+    .p-scan-row.show { display: grid; }
+    .p-scan-row.cols-s1 { grid-template-columns: 0.9fr 1.4fr; }
+    .p-scan-row.cols-s2 { grid-template-columns: 0.9fr 1.25fr 1fr; }
+    .p-scan-row.cols-s2.is-two-col { grid-template-columns: 0.9fr 1.35fr; }
+    .p-scan-btn {
+      border: none;
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.40);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 0.12s ease;
+      margin: 0;
+      text-align: center;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    .p-launcher-shutter:active { transform: scale(0.95); }
-    .p-launcher-cancel {
-      border: 1px solid rgba(148, 163, 184, 0.30);
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      border-radius: 999px;
-      padding: 10px 24px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .p-scan-btn:active { transform: scale(0.97); opacity: 0.92; }
+    .p-sbtn-retake { background: #1E293B; color: #F8FAFC; border: 1px solid #334155; }
+    .p-sbtn-danger { background: rgba(220, 38, 38, 0.20); color: #FCA5A5; border: 1px solid rgba(248, 113, 113, 0.36); }
+    .p-sbtn-blue { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #FFFFFF; }
+    .p-sbtn-green { background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF; }
+    .p-scan-btn.is-hidden { display: none !important; }
 
     .p-loading {
       display: none;
@@ -293,6 +275,7 @@
 
   <input type="file" id="pNativeCamInput" class="p-native-input" accept="image/*" capture="environment">
 
+  <!-- THANH CHỤP CHÍNH Ở MÀN HÌNH NỘP BÀI (1 CHẠM MỞ THẲNG CAMERA) -->
   <div id="pNativeCamBar" class="p-cam-bar">
     <div id="pWebviewNote" class="p-webview-note">
       Đang mở trong Zalo/Messenger — nên bấm ⋮ → Mở bằng Chrome hoặc Safari
@@ -306,16 +289,17 @@
     </label>
   </div>
 
-  <div id="pNativeLauncher" class="p-launcher">
-    <div id="pLauncherTitle" class="p-launcher-title">Chụp bài làm</div>
-    <div class="p-launcher-sub">Chạm nút chụp để mở Camera gốc, sau đó hệ thống tự bắt viền xanh và crop thẳng đứng 3:4.</div>
-    <div class="p-launcher-ring">
-      <label class="p-launcher-shutter" for="pNativeCamInput">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span>Chụp ngay</span>
-      </label>
+  <!-- THANH NÚT TRỰC TIẾP TRONG TRÌNH CROP (CHỤP LẠI / + CHỤP TIẾP = <label> THẬT, KHÔNG QUA MÀN TRUNG GIAN) -->
+  <div id="pScanBar" class="p-scan-bar">
+    <div id="pScanStep1Row" class="p-scan-row cols-s1">
+      <label class="p-scan-btn p-sbtn-retake" for="pNativeCamInput" onclick="onParentScanRetake()">Chụp lại</label>
+      <button type="button" id="pScanWarpBtn" class="p-scan-btn p-sbtn-blue" onclick="postToClient({ type: 'SCAN_DO_WARP' })">Crop thẳng đứng 3:4 →</button>
     </div>
-    <button type="button" class="p-launcher-cancel" onclick="pCloseLauncher()">Đóng</button>
+    <div id="pScanStep2Row" class="p-scan-row cols-s2">
+      <label class="p-scan-btn p-sbtn-danger" for="pNativeCamInput" onclick="onParentScanRetake()">Chụp lại</label>
+      <label id="pScanNextBtn" class="p-scan-btn p-sbtn-blue" for="pNativeCamInput" onclick="onParentScanNext()">+ Chụp tiếp</label>
+      <button type="button" class="p-scan-btn p-sbtn-green" onclick="postToClient({ type: 'SCAN_SAVE_DONE' })">Chọn xong</button>
+    </div>
   </div>
 
   <div id="pNativeLoading" class="p-loading">
@@ -333,6 +317,11 @@
     appFrame.src = GAS_URL + window.location.search;
 
     let camClientWin = null;
+    let pLastLabelTapMs = 0;
+    let pScanHideTimer = null;
+    let pMainShowTimer = null;
+    let pPendingMainState = null;
+    let pCurrentScanStep = 0;
     const isInAppWebview = /Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
 
     function pApplyTheme(theme) {
@@ -353,19 +342,7 @@
       try { win.postMessage(msg, "*"); } catch (e) {}
     }
 
-    function pShowLauncher(title) {
-      if (title) {
-        const t = document.getElementById("pLauncherTitle");
-        if (t) t.textContent = title;
-      }
-      document.getElementById("pNativeLauncher").classList.add("open");
-    }
-
-    function pCloseLauncher() {
-      document.getElementById("pNativeLauncher").classList.remove("open");
-    }
-
-    function pSetBarState(visible, payload) {
+    function pApplyMainBarNow_(visible, payload) {
       const bar = document.getElementById("pNativeCamBar");
       const txtEl = document.getElementById("pBarBtnText");
       const badgeEl = document.getElementById("pBarBtnBadge");
@@ -395,10 +372,118 @@
       if (bar) bar.classList.toggle("show", !!visible);
     }
 
+    function pSetBarState(visible, payload) {
+      if (pMainShowTimer) { clearTimeout(pMainShowTimer); pMainShowTimer = null; }
+      const elapsed = Date.now() - pLastLabelTapMs;
+      // Nếu vừa chạm nút <label> trên thanh Scan (< 220ms), hoãn hiện thanh chính để không đè nhau khi đang mở Camera
+      if (visible && elapsed < 220) {
+        pPendingMainState = { visible: true, payload: payload };
+        pMainShowTimer = setTimeout(function() {
+          pMainShowTimer = null;
+          if (pCurrentScanStep === 0 && pPendingMainState && pPendingMainState.visible) {
+            pApplyMainBarNow_(true, pPendingMainState.payload);
+          }
+          pPendingMainState = null;
+        }, 220 - elapsed);
+        return;
+      }
+      pPendingMainState = null;
+      pApplyMainBarNow_(!!visible, payload);
+    }
+
+    function pHideScanBarNow_() {
+      const bar = document.getElementById("pScanBar");
+      const r1 = document.getElementById("pScanStep1Row");
+      const r2 = document.getElementById("pScanStep2Row");
+      if (bar) bar.classList.remove("show");
+      if (r1) r1.classList.remove("show");
+      if (r2) r2.classList.remove("show");
+      pCurrentScanStep = 0;
+      postToClient({ type: "PARENT_SCAN_BAR_HEIGHT", px: 0 });
+    }
+
+    function pSetScanBarState(payload) {
+      const step = (payload && payload.step) ? parseInt(payload.step, 10) : 0;
+      const bar = document.getElementById("pScanBar");
+      const r1 = document.getElementById("pScanStep1Row");
+      const r2 = document.getElementById("pScanStep2Row");
+      const warpBtn = document.getElementById("pScanWarpBtn");
+      const nextBtn = document.getElementById("pScanNextBtn");
+
+      if (pScanHideTimer) { clearTimeout(pScanHideTimer); pScanHideTimer = null; }
+
+      if (step === 1 || step === 2) {
+        if (pMainShowTimer) { clearTimeout(pMainShowTimer); pMainShowTimer = null; }
+        pPendingMainState = null;
+        pApplyMainBarNow_(false, null);
+
+        pCurrentScanStep = step;
+        if (step === 1) {
+          if (warpBtn && payload.warpLabel) warpBtn.textContent = payload.warpLabel;
+          if (r1) r1.classList.add("show");
+          if (r2) r2.classList.remove("show");
+        } else {
+          const canAdd = payload.canAddMore !== false;
+          if (nextBtn) nextBtn.classList.toggle("is-hidden", !canAdd);
+          if (r2) r2.classList.toggle("is-two-col", !canAdd);
+          if (r1) r1.classList.remove("show");
+          if (r2) r2.classList.add("show");
+        }
+        if (bar) {
+          bar.classList.add("show");
+          postToClient({ type: "PARENT_SCAN_BAR_HEIGHT", px: bar.offsetHeight || 68 });
+        }
+      } else {
+        const elapsed = Date.now() - pLastLabelTapMs;
+        // Giữ nguyên <label> thêm ~200ms sau khi bấm để iOS/Android kích hoạt trọn vẹn app Camera gốc
+        if (elapsed < 220) {
+          pScanHideTimer = setTimeout(function() {
+            pScanHideTimer = null;
+            pHideScanBarNow_();
+          }, 220 - elapsed);
+        } else {
+          pHideScanBarNow_();
+        }
+      }
+    }
+
+    function onParentScanRetake() {
+      pLastLabelTapMs = Date.now();
+      postToClient({ type: "SCAN_DISCARD" });
+      if (pScanHideTimer) clearTimeout(pScanHideTimer);
+      pScanHideTimer = setTimeout(function() {
+        pScanHideTimer = null;
+        pHideScanBarNow_();
+      }, 220);
+    }
+
+    function onParentScanNext() {
+      pLastLabelTapMs = Date.now();
+      postToClient({ type: "SCAN_SAVE_AND_PREP_NEXT" });
+      if (pScanHideTimer) clearTimeout(pScanHideTimer);
+      pScanHideTimer = setTimeout(function() {
+        pScanHideTimer = null;
+        pHideScanBarNow_();
+      }, 220);
+    }
+
+    window.addEventListener("resize", function() {
+      if (pCurrentScanStep === 1 || pCurrentScanStep === 2) {
+        const bar = document.getElementById("pScanBar");
+        if (bar && bar.classList.contains("show")) {
+          postToClient({ type: "PARENT_SCAN_BAR_HEIGHT", px: bar.offsetHeight || 68 });
+        }
+      }
+    });
+
     async function pDecodeAndSendFile(file) {
+      if (pMainShowTimer) { clearTimeout(pMainShowTimer); pMainShowTimer = null; }
+      if (pScanHideTimer) { clearTimeout(pScanHideTimer); pScanHideTimer = null; }
+      pPendingMainState = null;
+      pHideScanBarNow_();
+
       const loader = document.getElementById("pNativeLoading");
       if (loader) loader.classList.add("open");
-      pCloseLauncher();
 
       let bmp = null;
       let objUrl = "";
@@ -480,11 +565,9 @@
       } else if (d.type === "SET_NATIVE_CAM_BAR") {
         if (ev.source) camClientWin = ev.source;
         pSetBarState(!!d.visible, d);
-      } else if (d.type === "OPEN_NATIVE_CAM_LAUNCHER") {
+      } else if (d.type === "SET_SCAN_BAR") {
         if (ev.source) camClientWin = ev.source;
-        pShowLauncher(d.title || "");
-      } else if (d.type === "CLOSE_NATIVE_CAM_LAUNCHER") {
-        pCloseLauncher();
+        pSetScanBarState(d);
       } else if (d.type === "SET_THEME") {
         pApplyTheme(d.theme || "auto");
       }
