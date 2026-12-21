@@ -285,7 +285,7 @@
   <div id="pScanBar" class="p-scan-bar">
     <div id="pScanStep1Row" class="p-scan-row cols-s1">
       <label class="p-scan-btn p-sbtn-retake" for="pNativeCamInput" onclick="onParentScanRetake()">Chụp lại</label>
-      <button type="button" id="pScanWarpBtn" class="p-scan-btn p-sbtn-blue" onclick="postToClient({ type: 'SCAN_DO_WARP' })">Crop thẳng 3:4 →</button>
+      <button type="button" id="pScanWarpBtn" class="p-scan-btn p-sbtn-blue" onclick="postToClient({ type: 'SCAN_DO_WARP' })">Crop thẳng đứng 3:4 →</button>
     </div>
     <div id="pScanStep2Row" class="p-scan-row cols-s2">
       <label class="p-scan-btn p-sbtn-danger" for="pNativeCamInput" onclick="onParentScanRetake()">Chụp lại</label>
@@ -303,7 +303,7 @@
     // =========================================================================
     // THẦY CHỈ CẦN DÁN ĐƯỜNG LINK WEB APP (/exec) VÀO GIỮA HAI DẤU NGOẶC KÉP DƯỚI ĐÂY:
     // =========================================================================
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbwaP1TjQl7xzHkxVsmmeYjUdK7VYZBj8fKG_sxWAbNkLvgYwnY-MhqsIe2OL1mbrMCe/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzEvSzJdxpIvuODIDcuP31DrRZSf-aY3Oxm5OcOKZwkZ1i2iiTa4ZeKuNRdhULGvtQ/exec";
 
     const appFrame = document.getElementById("adminFrame");
     appFrame.src = GAS_URL + (GAS_URL.indexOf("?") === -1 ? "?admin=1" : "&admin=1");
@@ -553,7 +553,7 @@
       if (!d || typeof d !== "object") return;
       if (d.type === "PING_PARENT_NATIVE_CAM") {
         if (ev.source) camClientWin = ev.source;
-        postToClient({ type: "PARENT_NATIVE_CAM_READY", inAppWebview: isInAppWebview, hasScanBar: true });
+        postToClient({ type: "PARENT_NATIVE_CAM_READY", inAppWebview: isInAppWebview });
       } else if (d.type === "SET_NATIVE_CAM_BAR") {
         if (ev.source) camClientWin = ev.source;
         pSetBarState(!!d.visible, d);
